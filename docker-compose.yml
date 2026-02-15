@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: "Test Cluster"
+      CASSANDRA_DC: "DC1"
+      CASSANDRA_RACK: "RACK1"
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "describe keyspaces"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+      - ./docker/init:/scripts:ro
+
+  cassandra-init:
+    image: cassandra:4.1
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    volumes:
+      - ./docker/init:/scripts:ro
+    entrypoint: /bin/bash -c "until cqlsh cassandra -e 'describe cluster' >/dev/null 2>&1; do echo 'Waiting for cassandra...'; sleep 2; done; cqlsh cassandra -f /scripts/init.cql || true; echo 'Init finished'"
+
+volumes:
+  cassandra-data:

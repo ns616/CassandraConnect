@@ -1,0 +1,22 @@
+[project]
+name = "cassandra-connect"
+version = "0.1.0"
+description = "Lightweight desktop IDE to connect to Cassandra instances"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PyQt6>=6.6.0",
+    "QtAwesome>=1.2.0",
+    "cassandra-driver>=3.28.0",
+]
+
+[project.scripts]
+cassandra-connect = "main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
